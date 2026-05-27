@@ -39,6 +39,7 @@ class InputHandler {
 
       // Mobile Touch Joystick Events
       gameContainer.addEventListener("touchstart", (e) => {
+        if (e.cancelable) e.preventDefault();
         const touch = e.touches[0];
         const rect = gameContainer.getBoundingClientRect();
         const touchX = touch.clientX - rect.left;
@@ -60,10 +61,11 @@ class InputHandler {
             knob.style.top = "50%";
           }
         }
-      }, { passive: true });
+      }, { passive: false });
 
       gameContainer.addEventListener("touchmove", (e) => {
         if (!this.joystickActive) return;
+        if (e.cancelable) e.preventDefault();
         const touch = e.touches[0];
         const rect = gameContainer.getBoundingClientRect();
         const touchX = touch.clientX - rect.left;
@@ -71,16 +73,17 @@ class InputHandler {
 
         this.joystickCurrent = { x: touchX, y: touchY };
         this.updateJoystickVector();
-      }, { passive: true });
+      }, { passive: false });
 
-      gameContainer.addEventListener("touchend", () => {
+      gameContainer.addEventListener("touchend", (e) => {
         if (!this.joystickActive) return;
+        if (e.cancelable) e.preventDefault();
         this.joystickActive = false;
         this.vector = { x: 0, y: 0 };
         
         const zone = document.getElementById("joystick-zone");
         if (zone) zone.style.display = "none";
-      });
+      }, { passive: false });
     }
   }
 

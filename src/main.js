@@ -218,6 +218,21 @@ class ApplicationManager {
     };
 
     document.getElementById("btn-apply-cheat").onclick = submitCheat;
+    
+    const mobileCheatBtn = document.getElementById("btn-mobile-cheat");
+    if (mobileCheatBtn) {
+      mobileCheatBtn.onclick = () => {
+        const code = prompt("Enter Administrative Override Code:");
+        if (code !== null) {
+          const inputField = document.getElementById("input-cheatcode");
+          if (inputField) {
+            inputField.value = code;
+            submitCheat();
+          }
+        }
+      };
+    }
+
     document.getElementById("input-cheatcode").onkeydown = (e) => {
       if (e.key === "Enter") {
         submitCheat();
@@ -394,6 +409,15 @@ class ApplicationManager {
       document.getElementById("victory-overlay").classList.remove("active");
       this.showScreen("title-screen");
     };
+
+    // Prevent gameplay input interference from UI overlay clicks and touches
+    document.querySelectorAll(".overlay-panel, .hud-layer").forEach(el => {
+      ["touchstart", "touchmove", "touchend", "mousedown", "mousemove", "mouseup", "click"].forEach(evtType => {
+        el.addEventListener(evtType, (e) => {
+          e.stopPropagation();
+        }, { passive: true });
+      });
+    });
   }
 
   // --- FLOATING MENU CANVAS DECORATIONS ---
