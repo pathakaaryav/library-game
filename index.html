@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Quiet Zone: Chaos Shift - Bullet Heaven Chaos Simulator</title>
+  <meta name="description" content="A reverse-bullet-heaven chaos management simulator. Keep the library clean, repel rowdy kids, return scattered books, and survive your shift!">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+
+  <!-- Dynamic floating books background for menus -->
+  <canvas id="menu-bg-canvas"></canvas>
+
+  <!-- 1. TITLE SCREEN -->
+  <div id="title-screen" class="screen active">
+    <div class="menu-container glass">
+      <img src="./assets/title_banner.png?v=2" alt="Quiet Zone: Chaos Shift Cover" style="max-width: 100%; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--border-color); box-shadow: var(--shadow-md);">
+      <h1 class="game-title">Quiet Zone</h1>
+      <p class="game-subtitle">Chaos Shift</p>
+      
+      <div class="menu-buttons">
+        <button id="btn-to-char-select" class="btn btn-primary">Start Shift</button>
+        <button id="btn-to-shop" class="btn btn-secondary">Admin Upgrades</button>
+        <button id="btn-to-info" class="btn btn-secondary">Rules of Conduct</button>
+      </div>
+
+      <div class="settings-row">
+        <div class="select-wrapper">
+          <label for="select-duration">Shift length:</label>
+          <select id="select-duration">
+            <option value="SHORT" selected>Quick Shift (5 mins)</option>
+            <option value="STANDARD">Standard Shift (10 mins)</option>
+            <option value="HARDCORE">Full Shift (30 mins)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Active Cheats Status Badges -->
+      <div id="title-active-cheats" style="display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap;">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Credits Footer -->
+      <div style="margin-top: 2rem; font-size: 0.75rem; color: var(--text-secondary); font-weight: 500; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+        Developed by: <strong>Aaryav Aaditya Pathak</strong> &amp; <strong>Dhurv Parekh</strong> | Powered by <strong>Google Antigravity</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. CHARACTER SELECTION SCREEN -->
+  <div id="char-select-screen" class="screen">
+    <div class="char-container glass">
+      <div class="screen-header">
+        <h2>Select Your Librarian</h2>
+        <p>Choose an administrator to handle the incoming swarm of chaos</p>
+      </div>
+
+      <div id="char-cards-grid" class="char-grid">
+        <!-- Rendered dynamically from config.js -->
+      </div>
+
+      <div class="settings-row" style="margin-top: 1rem; justify-content: space-between; width: 100%;">
+        <button id="btn-char-back" class="btn btn-secondary">Back to Menu</button>
+        <button id="btn-char-confirm" class="btn btn-primary" disabled>Clock In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. UPGRADES SHOP SCREEN -->
+  <div id="shop-screen" class="screen">
+    <div class="shop-container glass">
+      <div class="screen-header">
+        <h2>Office Admin Upgrades</h2>
+        <p>Use collected late-fee coins to permanently upgrade your library attributes</p>
+      </div>
+
+      <div class="currency-display">
+        <span>🪙</span> <span id="shop-coins-val">0</span>
+      </div>
+
+      <div id="shop-items-grid" class="shop-grid">
+        <!-- Rendered dynamically from config.js -->
+      </div>
+
+
+      <div style="margin-top: 1rem; text-align: left;">
+        <button id="btn-shop-back" class="btn btn-secondary">Back to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. HOW TO PLAY INFO SCREEN -->
+  <div id="info-screen" class="screen">
+    <div class="info-container glass">
+      <div class="screen-header">
+        <h2>Rules of Conduct</h2>
+        <p>Staff guide on preserving absolute silence & order</p>
+      </div>
+
+      <div class="info-content">
+        <p><strong>Goal:</strong> Survive your shift without letting the <strong>Chaos Meter</strong> hit <strong>100%</strong>.</p>
+        <p><strong>The Chaos Meter (Health):</strong> Dropped books on the library floor generate passive chaos. More loose books = faster chaos build. Returning books lowers chaos.</p>
+        
+        <p><strong>Controls:</strong></p>
+        <ul>
+          <li>Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to move the Librarian.</li>
+          <li>On mobile, click and drag anywhere on the left side of the screen to use the virtual joystick.</li>
+          <li>Some weapons automatically fire, while others (like the Laser or Shockwave) fire towards kids or in the direction you are facing.</li>
+        </ul>
+
+        <p><strong>Key Dynamics:</strong></p>
+        <ul>
+          <li><strong>Shelf Volatility:</strong> Shelves shake and drop books over time. The rate accelerates as the clock ticks forward.</li>
+          <li><strong>The Floor Economy:</strong> Stand near a dropped book to fill its Return Circuit and check it back in.</li>
+          <li><strong>The Interception:</strong> Catch rowdy children carrying books (marked with flashing red icons above them) by bumping into them or striking them to recover the book instantly for bonus XP.</li>
+          <li><strong>Kid Herding:</strong> Approach kids to trigger their <strong>Repel Factor</strong>, steering them away from shelves.</li>
+        </ul>
+
+        <p><strong>Weapons & Evolutions:</strong></p>
+        <ul>
+          <li>Equip up to 6 weapons and 6 passives.</li>
+          <li>Upgrade a weapon to level 8 and hold its matching passive item, then intercept an **Elite Chaperone** to trigger a powerful **Evolution**!</li>
+        </ul>
+      </div>
+
+      <div style="margin-top: 1rem;">
+        <button id="btn-info-back" class="btn btn-secondary">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. GAME SCREEN (THE SIMULATOR) -->
+  <div id="game-screen" class="screen">
+    <div id="game-container">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Mobile virtual joystick container -->
+      <div id="joystick-zone">
+        <div id="joystick-knob"></div>
+      </div>
+
+      <!-- HUD Overlay -->
+      <div class="hud-layer">
+        
+        <!-- TOP HUD -->
+        <div class="hud-top">
+          <div class="hud-xp-container">
+            <span id="hud-lvl" class="hud-level-badge">LV 1</span>
+            <div class="hud-xp-bar">
+              <div id="hud-xp-fill" class="hud-xp-fill"></div>
+            </div>
+          </div>
+          
+          <div class="hud-top-right">
+            <!-- Active Cheats HUD Indicators -->
+            <div id="hud-active-cheats" style="display: flex; gap: 0.35rem; pointer-events: auto;">
+              <!-- Populated dynamically -->
+            </div>
+            <div class="hud-stat-box coins">
+              <span>🪙</span> <span id="hud-coins-collected">0</span>
+            </div>
+            <div id="hud-clock" class="hud-clock">
+              ⏱️ <span id="hud-timer">00:00</span>
+            </div>
+            <button id="btn-pause-toggle" class="hud-pause-btn">⏸️</button>
+          </div>
+        </div>
+
+        <!-- MIDDLE SIDE HUD: CHAOS THERMOMETER -->
+        <div class="hud-chaos-container">
+          <div class="hud-chaos-label">CHAOS METER</div>
+          <div class="hud-chaos-tube">
+            <div id="hud-chaos-fill" class="hud-chaos-fill"></div>
+          </div>
+          <div id="hud-chaos-val" class="hud-chaos-val">0%</div>
+        </div>
+
+        <!-- BOTTOM HUD: ACTIVE WEAPONS & PASSIVE ITEMS -->
+        <div class="hud-bottom">
+          <!-- Weapon Slots (6 max) -->
+          <div class="inventory-group">
+            <span class="inventory-group-label">Weapons</span>
+            <div class="hud-inventory">
+              <div id="weapon-slot-0" class="inventory-slot empty"></div>
+              <div id="weapon-slot-1" class="inventory-slot empty"></div>
+              <div id="weapon-slot-2" class="inventory-slot empty"></div>
+              <div id="weapon-slot-3" class="inventory-slot empty"></div>
+              <div id="weapon-slot-4" class="inventory-slot empty"></div>
+              <div id="weapon-slot-5" class="inventory-slot empty"></div>
+            </div>
+          </div>
+
+          <!-- Passive Item Slots (6 max) -->
+          <div class="inventory-group">
+            <span class="inventory-group-label">Items</span>
+            <div class="hud-inventory">
+              <div id="passive-slot-0" class="inventory-slot empty"></div>
+              <div id="passive-slot-1" class="inventory-slot empty"></div>
+              <div id="passive-slot-2" class="inventory-slot empty"></div>
+              <div id="passive-slot-3" class="inventory-slot empty"></div>
+              <div id="passive-slot-4" class="inventory-slot empty"></div>
+              <div id="passive-slot-5" class="inventory-slot empty"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 1: LEVEL UP SELECTION -->
+      <div id="levelup-overlay" class="overlay-panel">
+        <div class="levelup-container">
+          <h2 class="levelup-title">Administrative Upgrade</h2>
+          <p style="color: var(--text-secondary); margin-top: -1rem;">Select an upgrade card to apply immediately</p>
+          <div id="levelup-choices" class="levelup-cards">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 2: PAUSE MENU -->
+      <div id="pause-overlay" class="overlay-panel">
+        <div class="overlay-content glass">
+          <h2>Shift Paused</h2>
+          <p style="color: var(--text-secondary);">Your shift is currently on hold. Take a deep breath.</p>
+          
+          <div class="settings-row" style="flex-direction: column; width: 100%; gap: 0.75rem;">
+            <button id="btn-resume" class="btn btn-primary" style="width: 100%;">Resume Work</button>
+            <div style="display: flex; gap: 0.5rem; width: 100%;">
+              <button id="btn-mute" class="btn btn-secondary" style="flex-grow: 1;">🔇 Mute</button>
+              <button id="btn-quit" class="btn btn-secondary" style="flex-grow: 1; border-color: rgba(244, 63, 94, 0.3); color: var(--color-danger);">Quit Shift</button>
+            </div>
+          </div>
+
+          <!-- In-Game Cheats Console -->
+          <div class="cheatcode-section" style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem; text-align: left; width: 100%;">
+            <h4 style="font-family: var(--font-display); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 0.5rem;">Administrative Override Codes</h4>
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+              <input id="input-cheatcode" type="text" placeholder="Enter override cheatcode..." style="flex-grow: 1; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: #fff; font-family: var(--font-body); font-size: 0.8rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--color-accent)'" onblur="this.style.borderColor='var(--border-color)'">
+              <button id="btn-apply-cheat" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.8rem; height: 32px; display: flex; align-items: center; justify-content: center;">Override</button>
+            </div>
+            <div id="cheat-feedback" style="font-size: 0.75rem; margin-top: 0.4rem; min-height: 1rem; font-weight: 500;"></div>
+            
+            <!-- Active Cheats Status Badges -->
+            <div id="active-cheats-list" style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 3: GAME OVER (TERMINATED) -->
+      <div id="gameover-overlay" class="overlay-panel">
+        <div class="overlay-content gameover glass">
+          <h2>Shift Terminated!</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 1rem;">The Chaos Meter reached 100%. The library has collapsed into anarchy.</p>
+          
+          <table class="stats-table">
+            <tr>
+              <td>Librarian</td>
+              <td id="go-char-name" class="val">-</td>
+            </tr>
+            <tr>
+              <td>Time Survived</td>
+              <td id="go-time-survived" class="val">00:00</td>
+            </tr>
+            <tr>
+              <td>Books Returned</td>
+              <td id="go-books-returned" class="val">0</td>
+            </tr>
+            <tr>
+              <td>Perfect Interceptions</td>
+              <td id="go-perfect" class="val">0</td>
+            </tr>
+            <tr>
+              <td>Level Reached</td>
+              <td id="go-level" class="val">1</td>
+            </tr>
+            <tr style="border-top: 2px solid var(--border-color);">
+              <td style="font-weight: 600;">Late-fee Coins Collected</td>
+              <td id="go-coins-earned" class="val highlight">🪙 0</td>
+            </tr>
+          </table>
+
+          <div style="display: flex; gap: 0.75rem; margin-top: 1rem; width: 100%;">
+            <button id="btn-go-retry" class="btn btn-primary" style="flex-grow: 1;">Retry Shift</button>
+            <button id="btn-go-menu" class="btn btn-secondary" style="flex-grow: 1;">Leave Library</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 4: VICTORY (SHIFT COMPLETED) -->
+      <div id="victory-overlay" class="overlay-panel">
+        <div class="overlay-content victory glass">
+          <h2>Shift Completed!</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 1rem;">You survived the shift! The library is closed and peace has been preserved.</p>
+          
+          <table class="stats-table">
+            <tr>
+              <td>Librarian</td>
+              <td id="vic-char-name" class="val">-</td>
+            </tr>
+            <tr>
+              <td>Shift Duration</td>
+              <td id="vic-time-survived" class="val">00:00</td>
+            </tr>
+            <tr>
+              <td>Books Returned</td>
+              <td id="vic-books-returned" class="val">0</td>
+            </tr>
+            <tr>
+              <td>Perfect Interceptions</td>
+              <td id="vic-perfect" class="val">0</td>
+            </tr>
+            <tr>
+              <td>Level Reached</td>
+              <td id="vic-level" class="val">1</td>
+            </tr>
+            <tr style="border-top: 2px solid var(--border-color);">
+              <td style="font-weight: 600;">Coins Earned (Inc. 250 Victory Bonus)</td>
+              <td id="vic-coins-earned" class="val highlight">🪙 0</td>
+            </tr>
+          </table>
+
+          <div style="display: flex; gap: 0.75rem; margin-top: 1rem; width: 100%;">
+            <button id="btn-vic-continue" class="btn btn-primary" style="flex-grow: 1;">Clock Out</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Load Game modules -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
