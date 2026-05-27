@@ -84,6 +84,10 @@ class InputHandler {
         const zone = document.getElementById("joystick-zone");
         if (zone) zone.style.display = "none";
       }, { passive: false });
+
+      gameContainer.addEventListener("touchcancel", (e) => {
+        this.reset();
+      }, { passive: false });
     }
   }
 

@@ -151,10 +151,12 @@ class GameEngine {
   pause() {
     state.currentRun.paused = true;
     audio.stopDangerAlarm();
+    input.reset();
   }
 
   resume() {
     state.currentRun.paused = false;
+    input.reset();
     this.lastTime = performance.now();
     if (this.isRunning) {
       this.loop(this.lastTime);
@@ -168,6 +170,7 @@ class GameEngine {
       cancelAnimationFrame(this.animationId);
     }
     audio.stopDangerAlarm();
+    input.reset();
   }
 
   // Emitters
